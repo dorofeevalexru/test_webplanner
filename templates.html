@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Planner - ГУАП</title>
+
+    <!-- Satellite.js -->
+    <script src="https://cdn.jsdelivr.net/npm/satellite.js@6.0.0/dist/satellite.min.js"></script>
+
+    <!-- Turf.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
+
+    <!-- OpenLayers -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.8.0/proj4.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ol@10.4.0/dist/ol.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.4.0/ol.min.css">
+
+    <!-- OLCesium -->
+    <script src="https://cdn.jsdelivr.net/npm/ol-cesium@2.17.0/dist/olcesium.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/ol-cesium@2.17.0/css/olcs.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/cesium@1.113.0/Build/Cesium/Cesium.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.113.0/Build/Cesium/Widgets/widgets.css">
+
+    <!-- tabulator table -->
+    <link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" rel="stylesheet">
+    <script type="text/javascript" src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+
+    <!-- Fontawesome CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.css">
+
+    <!-- Project CSS -->
+    <link type="text/css" rel="stylesheet" href="/static/css/base.css">
+    <link type="text/css" rel="stylesheet" href="/static/css/sidebar.css">
+    <link type="text/css" rel="stylesheet" href="/static/css/info-control.css">
+    <link type="text/css" rel="stylesheet" href="/static/css/layer-tree.css">
+    <link type="text/css" rel="stylesheet" href="/static/css/header-footer.css">
+</head>
+<body>
+    <!-- Шапка -->
+    <header>
+        <div class="guap_logo">
+            <img src="guap-sign-2.svg" alt="SUAI LOGO" height="40">
+            <h3 class="logo">"КосмоИнформ-Центр"</h3>
+            <button class="burger-btn" aria-label="Меню">
+                <span class="burger-line top"></span>
+                <span class="burger-line middle"></span>
+                <span class="burger-line bottom"></span>
+            </button>
+        </div>
+        <nav class="nav_panel">
+            <a href="https://guap.ru/n/cosmoinform/compet" class="nav_link">Компетенции</a>
+            <a href="https://guap.ru/n/cosmoinform" class="nav_link">О нас</a>
+            <a href="login.html" class="nav_link">Войти</a>
+        </nav>
+    </header>
+
+    <!-- Основной контент -->
+    <div id="sidebar" class="sidebar collapsed">
+        <div class="sidebar-tabs">
+            <div class="sidebar-tab" role="tab"><a href="#layers"><i class="fa fa-layer-group"></i></a></div>
+            <div class="sidebar-tab" role="tab"><a href="#schedule"><i class="fa fa-bars"></i></a></div>
+            <div class="sidebar-tab" role="tab"><a href="#local-settings"><i class="fa fa-cog"></i></a></div>
+        </div>
+        <div class="sidebar-pane-wrapper">
+            <!-- Панель слоев -->
+            <div class="sidebar-pane" id="layers">
+                <div class="sidebar-header">
+                    Слои
+                </div>
+                <div class="sidebar-content-wrapper">
+                    <div class="sidebar-content-box" id="layerTreeContainer">
+                        <!-- Дерево слоев будет сгенерировано здесь -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Панель расписания -->
+            <div class="sidebar-pane" id="schedule">
+                <div class="sidebar-header">
+                    Расписание приёма
+                </div>
+                <div class="sidebar-content-wrapper">
+                    <div class="sidebar-content-box">
+                        <div id="scheduleTable"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Панель настроек -->
+            <div class="sidebar-pane" id="local-settings">
+                <div class="sidebar-header">
+                    Настройки
+                </div>
+                <div class="sidebar-content-wrapper">
+                    <div class="sidebar-content-box">
+                        <div class="sidebar-content-row">
+                            <label for="satelliteSelect" class="sidebar-content-row-name">Текущий спутник:</label>
+                            <select id="satelliteSelect" class="sidebar-content-row-value"></select>
+                        </div>
+                        <div class="sidebar-content-row">
+                            <label for="base-layer-map-setting" class="sidebar-content-row-name">Базовый слой</label>
+                            <select id="base-layer-map-setting" class="sidebar-content-row-value"></select>
+                        </div>
+                        <div class="sidebar-content-row">
+                            <div class="sidebar-content-row-name">3D отображение</div>
+                            <div class="sidebar-content-row-value">
+                                <label class="switch">
+                                    <input id="toggle3d" type="checkbox">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="sidebar-close"><i class="fa fa-angle-left"></i></div>
+            <div class="sidebar-reset"><i class="fas fa-compress-alt"></i></div>
+            <div class="sidebar-move"></div>
+        </div>
+    </div>
+
+    <div id="map"></div>
+
+    <!-- Подвал -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <img src="s_guap_w.svg" alt="Логотип ГУАП" width="120">
+                <div class="copyright">© 2024 Все права защищены</div>
+            </div>
+        </div>
+    </footer>
+
+    
+    <script src="/static/js/ol-sidebar.js" defer></script>
+    <script src="/static/js/basemap-control.js" defer></script>
+    <script src="/static/js/layer-tree-control.js" defer></script>
+    <script src="/static/js/web-planner.js" defer></script>
+    <script src="/static/js/base.js" defer ></script>
+</body>
+</html>
